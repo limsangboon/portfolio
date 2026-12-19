@@ -1,0 +1,264 @@
+const select = (selector) => document.querySelector(selector);
+const menu = select("#menu");
+const links = select("#links");
+// 메뉴 표시 여부와 보조 기기에 전달할 펼침 상태를 함께 바꿉니다.
+function toggleMenu(open) {
+  const active = links.classList.toggle("active", open);
+  menu.setAttribute("aria-expanded", active);
+  menu.textContent = active ? "×" : "☰";
+}
+menu.addEventListener("click", () =>
+  toggleMenu(!links.classList.contains("active")),
+);
+select("nav").addEventListener("click", (e) => {
+  if (e.target.closest("a")) toggleMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") toggleMenu(false);
+});
+matchMedia("(min-width:768px)").addEventListener("change", () =>
+  toggleMenu(false),
+);
+
+const themeButton = select("#theme");
+// 사용자가 직접 선택한 테마가 있으면 시스템 설정보다 우선합니다.
+const systemTheme = matchMedia("(prefers-color-scheme:dark)");
+let manualTheme;
+try {
+  manualTheme = localStorage.getItem("theme");
+} catch {}
+let theme = manualTheme || (systemTheme.matches ? "dark" : "light");
+systemTheme.addEventListener("change", (event) => {
+  if (manualTheme) return;
+  theme = event.matches ? "dark" : "light";
+  renderTheme();
+});
+function renderTheme() {
+  document.documentElement.dataset.theme = theme;
+  themeButton.setAttribute(
+    "aria-label",
+    theme === "dark" ? "라이트 모드 전환" : "다크 모드 전환",
+  );
+  themeButton.textContent = theme === "dark" ? "☀" : "☾";
+}
+themeButton.addEventListener("click", () => {
+  theme = theme === "dark" ? "light" : "dark";
+  manualTheme = theme;
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {}
+  renderTheme();
+});
+renderTheme();
+
+// 완성된 문장의 자리를 확보하고 글자만 순서대로 표시합니다.
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const intro = select("#home p");
+if (!motion.matches && intro.animate) {
+  const sentence = intro.textContent;
+  const typing = document.createElement("span");
+  typing.setAttribute("aria-hidden", "true");
+  const readable = document.createElement("span");
+  readable.className = "sr-only";
+  readable.textContent = sentence;
+  intro.replaceChildren(readable, typing);
+  Array.from(sentence).forEach((letter, index) => {
+    const glyph = document.createElement("span");
+    glyph.textContent = letter;
+    typing.append(glyph);
+    glyph.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 45,
+      delay: 4050 + index * 62,
+      fill: "backwards",
+    });
+  });
+  motion.addEventListener(
+    "change",
+    () => {
+      intro.textContent = sentence;
+    },
+    { once: true },
+  );
+}
+
+function updateScroll() {
+  const header = select("header");
+  if (scrollY >= 60) header.classList.add("scrolled");
+  else header.classList.remove("scrolled");
+  select("#top").hidden = scrollY < 300;
+}
+window.addEventListener("scroll", updateScroll);
+updateScroll();
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach(({ isIntersecting, intersectionRatio, target }) => {
+      if (isIntersecting && intersectionRatio >= 0.2) {
+        target.classList.add("show");
+        observer.unobserve(target);
+      }
+    });
+  },
+  { threshold: 0.2 },
+);
+document
+  .querySelectorAll("h2, .bio, li, article")
+  .forEach((item) => observer.observe(item));
+
+// 외부 API의 문자열은 HTML로 해석되지 않도록 변환합니다.
+function escapeText(value) {
+  const el = document.createElement("span");
+  el.textContent = value;
+  return el.innerHTML;
+}
+const repos = select("#repos");
+const filters = select("#filters");
+let projects = [];
+let language = "전체";
+// 필터를 바꿀 때는 이미 받아 둔 배열을 사용해 추가 요청을 줄입니다.
+function renderProjects() {
+  const languages = [
+    "전체",
+    ...new Set(projects.map((repo) => repo.language || "기타")),
+  ];
+  filters.replaceChildren();
+  languages.forEach((item) => {
+    const button = document.createElement("button");
+    button.textContent = item;
+    button.setAttribute("aria-pressed", item === language);
+    button.addEventListener("click", () => {
+      language = item;
+      renderProjects();
+      filters.children[languages.indexOf(item)].focus({ preventScroll: true });
+    });
+    filters.append(button);
+  });
+  repos.innerHTML = projects
+    .filter(
+      (repo) => language === "전체" || (repo.language || "기타") === language,
+    )
+    .map(
+      ({ name, description, language, stargazers_count }) => `
+      <article><small>${escapeText(language || "기타")}　☆ ${Number(stargazers_count)}</small>
+      <h3><a href="https://github.com/limsangboon/${encodeURIComponent(name)}">${escapeText(name)} ↗</a></h3>
+      <p>${escapeText(description || "")}</p></article>`,
+    )
+    .join("");
+}
+async function loadProjects() {
+  filters.replaceChildren();
+  repos.textContent = "프로젝트 로딩 중…";
+  try {
+    const response = await fetch(
+      "https://api.github.com/users/limsangboon/repos?sort=updated&per_page=100",
+      { signal: AbortSignal.timeout(12000) },
+    );
+    // 403 같은 HTTP 오류도 fetch 자체는 완료되므로 상태 코드를 확인합니다.
+    if (!response.ok) throw new Error(response.status);
+    projects = await response.json();
+    if (!projects.length) {
+      repos.textContent = "표시할 프로젝트가 없습니다.";
+      return;
+    }
+    renderProjects();
+  } catch {
+    repos.innerHTML =
+      "<p>프로젝트를 불러올 수 없습니다. <button>다시 시도</button></p>";
+    select("#repos button").addEventListener("click", loadProjects);
+  }
+}
+loadProjects();
+
+const form = select("form");
+const statusText = select("[role=status]");
+const fields = [...form.querySelectorAll("input,textarea")];
+// 필드별 오류를 표시하고 제출 가능 여부를 반환합니다.
+function validate(field) {
+  const value = field.value.trim();
+  let error = value ? "" : "필수 항목입니다.";
+  if (
+    value &&
+    field.type === "email" &&
+    (!field.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))
+  ) {
+    error = "이메일 형식을 확인해 주세요.";
+  }
+  field.setAttribute("aria-invalid", Boolean(error));
+  select("#" + field.id + "Error").textContent = error;
+  return !error;
+}
+fields.forEach((field) =>
+  field.addEventListener("input", () => {
+    statusText.textContent = "";
+    validate(field);
+  }),
+);
+const endpoint = form.dataset.formspree;
+const send = form.querySelector("button");
+const configured = /^https:\/\/formspree\.io\/f\/[a-z0-9_-]+$/i.test(endpoint);
+if (configured) {
+  send.textContent = "문의 보내기 ↗";
+  statusText.textContent =
+    "이름, 이메일, 메시지를 Formspree를 통해 전송합니다.";
+}
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (send.disabled) return;
+  const invalid = fields.filter((field) => !validate(field));
+  if (invalid.length) {
+    invalid[0].focus();
+    return;
+  }
+  const [name, email, message] = fields.map((field) => field.value.trim());
+  if (configured) {
+    // 응답을 기다리는 동안 중복 요청을 막고 실패하면 입력을 보존합니다.
+    send.disabled = true;
+    fields.forEach((field) => (field.readOnly = true));
+    statusText.textContent = "문의 내용을 전송하고 있습니다.";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ name, email, message }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error(response.status);
+      form.reset();
+      statusText.textContent = "문의가 접수되었습니다. 감사합니다.";
+    } catch {
+      statusText.textContent =
+        "접수를 확인하지 못했습니다. 입력 내용은 남아 있습니다. 다시 시도하거나 위 이메일 주소로 연락해 주세요.";
+    } finally {
+      send.disabled = false;
+      fields.forEach((field) => (field.readOnly = false));
+    }
+    return;
+  }
+  statusText.textContent =
+    "입력 확인 완료! 메일 앱에서 전송해 주세요. 앱이 열리지 않으면 위 이메일 주소를 이용하세요.";
+  const body = encodeURIComponent(name + " (" + email + ")\n\n" + message);
+  location.href =
+    "mailto:limsangboon@gmail.com?subject=" +
+    encodeURIComponent("강의 및 협업 문의") +
+    "&body=" +
+    body;
+});
+
+// 출연작과 강의의 펼침 상태를 각각 관리합니다.
+document.querySelectorAll(".record-heading button").forEach((button) => {
+  const list = document.getElementById(button.getAttribute("aria-controls"));
+  const highlights = button.closest("article").querySelector(".highlights");
+  button.addEventListener("click", () => {
+    const expanded = list.hidden;
+    list.hidden = !expanded;
+    highlights.hidden = expanded;
+    button.setAttribute("aria-expanded", String(expanded));
+    button.textContent = expanded ? "접기 −" : "전체 이력 보기 ＋";
+    button.setAttribute(
+      "aria-label",
+      button.dataset.title + (expanded ? " 접기" : " 전체 이력 보기"),
+    );
+  });
+});
