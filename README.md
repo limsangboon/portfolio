@@ -1,56 +1,95 @@
-# 임상분 | 카페와 무대 사이
+![카페와 무대 사이 — 임상분의 포트폴리오](docs/opening.png)
 
-[포트폴리오 주소 · GitHub Pages](https://limsangboon.github.io/portfolio/) · [소스 코드](https://github.com/limsangboon/portfolio) · [코드 해설과 예상 질문](STUDY.md)
+<p align="center">
+  <strong>임상분 · 카페와 무대 사이</strong><br>
+  <sub>HTML5　 /　 CSS3　 /　 JavaScript</sub>
+</p>
 
-카페를 첫 번째 무대, 극장을 두 번째 무대로 소개하는 개인 포트폴리오입니다. 방문자는 공연과 강의 이력, 에세이와 AI 프로젝트를 살펴보고 강의나 협업을 문의할 수 있습니다.
+<p align="center">
+  <a href="https://limsangboon.github.io/portfolio/">GitHub Pages (배포 예정)</a>　·　
+  <a href="STUDY.md">코드 해설과 예상 질문</a>　·　
+  <a href="https://bookk.co.kr/bookStore/69ce056412f673a87af5b9ae">에세이 보기 ↗</a>
+</p>
 
-## 실행 방법
+## 01　두 개의 무대
 
-1. 저장소를 복제하고 VS Code에서 `index.html`이 있는 폴더를 엽니다.
-2. Live Server 확장을 설치하고 `index.html`을 우클릭해 **Open with Live Server**를 선택합니다.
-3. 공개 저장소 조회와 문의 전송은 인터넷 연결이 필요합니다.
+2016년, 커피 한 잔으로 누군가에게 작은 위로를 건네고 싶어 대전에 카페를 열었습니다. 두 해 뒤에는 뮤지컬 〈사운드 오브 뮤직〉에서 리즐을 연기하며 처음 관객 앞에 섰습니다.
 
-## 구조와 기술
+이 포트폴리오에는 두 무대를 오가며 쓴 책과 출연작, 강의, 직접 만든 AI 도구를 담았습니다. 첫 화면에서는 빈 무대에 조명이 켜지고 **‘카페와 무대 사이’** 일곱 글자가 한 획씩 나타납니다.
 
-별도 빌드 과정이나 외부 프레임워크 없이 HTML5, CSS3, JavaScript로 구현했습니다.
+![밝은 화면의 저서 소개, 모바일 첫 화면, 어두운 화면의 프로필](docs/screens.png)
+
+<p align="center">
+  전체 화면 보기　 <a href="images/desktop.png">데스크톱</a>　 /　 <a href="images/mobile.png">모바일</a>　 /　 <a href="images/dark.png">다크 모드</a>
+</p>
+
+## 02　직접 해볼 수 있는 것들
+
+| 어디에서 | 무엇을 해보면 좋을까요? |
+| --- | --- |
+| **작품** | 출연작과 강의 이력을 따로 펼쳐 보세요. 대표 3건에서 공연 8건, 강의 9건으로 바뀝니다. |
+| **프로젝트** | ‘제갈량 상소문’과 ‘책 처방 카페’를 살펴보고, GitHub 저장소를 언어별로 골라 보세요. |
+| **화면 설정** | 달 아이콘을 누른 뒤 새로고침해 보세요. 마지막으로 선택한 테마가 유지됩니다. |
+| **문의** | 빈칸이 있으면 해당 위치에 안내가 뜹니다. 유효한 내용을 제출하면 실제 문의가 전송됩니다. |
+
+## 03　구현 노트
+
+외부 프레임워크 없이 HTML, CSS, JavaScript로 만들었습니다. 화면에서 일어나는 변화를 **이벤트 → 상태 변경 → DOM 갱신** 순서로 따라갈 수 있습니다.
+
+| 보너스 기능 | 구현 방식 |
+| --- | --- |
+| 언어 필터 | 선택한 언어를 저장하고 기존 배열에 `filter()`와 `map()`을 적용해 카드만 다시 그립니다. |
+| 타이핑 | 붓글씨가 끝날 무렵 소개 문구를 62ms 간격으로 표시합니다. 동작 줄이기 설정에서는 전체 문장을 바로 보여 줍니다. |
+| 시스템 테마 | `matchMedia()`로 시스템 설정을 감지하고, 직접 고른 테마는 `localStorage`에 저장해 우선 적용합니다. |
+| 이메일 전송 | Formspree에 입력값을 전송합니다. 전송 중 중복 제출을 막고 실패하면 입력 내용을 보존합니다. |
+
+<details>
+<summary><strong>반응형 레이아웃과 스크롤 기준</strong></summary>
+
+- 모바일을 기준으로 768px부터 가로 메뉴를 표시하고 1024px부터 여백과 글자 크기를 조절합니다.
+- 메뉴는 Flexbox, 저장소 카드는 Grid의 `auto-fit`과 `minmax()`로 배치합니다.
+- 스크롤 60px에서 헤더 배경을 바꾸고 300px에서 맨 위 버튼을 표시합니다.
+- Intersection Observer의 임계값은 0.2입니다. 요소가 20% 이상 보이면 한 번만 등장 효과를 실행합니다.
+
+</details>
+
+<details>
+<summary><strong>GitHub API와 네 가지 응답 상태</strong></summary>
+
+[공개 저장소 API](https://api.github.com/users/limsangboon/repos?sort=updated&per_page=100)에서 최근 갱신 순으로 최대 100건을 조회합니다.
+
+1. 요청 중에는 로딩 문구를 표시합니다.
+2. 성공하면 저장소 이름, 언어, 별 개수와 설명을 카드로 표시합니다.
+3. 결과가 비어 있으면 ‘표시할 프로젝트가 없습니다’라고 안내합니다.
+4. 네트워크 오류, 12초 초과, HTTP 403 등에는 다시 시도 버튼을 제공합니다.
+
+비인증 요청은 일반적으로 IP당 시간당 60회로 제한됩니다. 화면 캡처에는 공개 API에서 받아 저장한 응답을 사용했습니다.
+
+</details>
+
+## 04　로컬에서 실행하기
+
+```bash
+git clone https://github.com/limsangboon/portfolio.git
+cd portfolio
+```
+
+VS Code에서 폴더를 열고 `index.html`을 우클릭한 뒤 **Open with Live Server**를 선택하세요. 별도 빌드 과정은 없습니다. 저장소 조회와 문의 전송에는 인터넷 연결이 필요합니다.
+
+<details>
+<summary><strong>파일 구성과 배포 방법</strong></summary>
 
 | 파일 | 역할 |
 | --- | --- |
-| index.html | 시맨틱 구조, SVG 붓글씨, 대표 이력과 전체 이력, 문의 폼 |
-| css/style.css | 테마 변수, Flexbox 탐색 메뉴, Grid 카드, 애니메이션 |
-| js/app.js | DOM 이벤트, 상태 변경, GitHub REST API 조회, Formspree 제출 |
-| images/ | 무대 배경, 프로필, 책 표지, 화면 캡처 |
-| fonts/ | Bodoni Moda, 나눔손글씨 붓 및 각 글꼴의 OFL 라이선스 |
+| [index.html](index.html) | 시맨틱 구조, SVG 붓글씨, 이력과 문의 폼 |
+| [css/style.css](css/style.css) | 테마 변수, 반응형 레이아웃과 애니메이션 |
+| [js/app.js](js/app.js) | 이벤트 처리, GitHub 조회, Formspree 전송 |
+| [images](images) · [docs](docs) | 사이트 이미지, 화면 캡처와 README용 미리보기 |
 
-모바일 화면을 기준으로 설계하고 768px부터 데스크톱형 메뉴를 표시합니다. 1024px부터 여백과 글자 크기를 조정합니다. 스크롤 60px에서 헤더 배경이 바뀌고 300px에서 맨 위 버튼이 나타납니다. Intersection Observer는 대상의 20%가 보이면 등장 효과를 한 번 실행합니다.
+GitHub 저장소의 **Settings → Pages → Deploy from a branch**에서 `main`과 `/(root)`를 선택합니다. 배포 후 링크, 이미지, 저장소 조회와 문의 전송을 확인하세요. 다른 계정에서 재사용할 때는 연락처와 `data-formspree` 주소를 교체하세요.
 
-## 이벤트와 화면 변화
+</details>
 
-| 사용자 행동 | 상태 변화 | 화면 결과 |
-| --- | --- | --- |
-| 메뉴 버튼 클릭 | active 전환 | 모바일 메뉴와 aria-expanded 갱신 |
-| 전체 이력 보기 | hidden 전환 | 대표 3건과 전체 출연작 8건 또는 강의 9건 전환 |
-| 테마 버튼 클릭 | theme 저장 | data-theme 변경 및 새로고침 후 설정 복원 |
-| 언어 선택 | language 변경 | 저장소 배열을 필터링해 카드 갱신 |
-| 문의 입력과 제출 | 입력 오류, 전송 대기, 성공 또는 실패 | 필드별 오류 표시, 중복 제출 방지, 성공 시 초기화, 실패 시 입력 보존 |
+---
 
-## 외부 서비스와 보너스 기능
-
-- [GitHub 공개 저장소 API](https://api.github.com/users/limsangboon/repos?sort=updated&per_page=100)에서 최근 갱신 순으로 최대 100건을 조회합니다. 로딩 문구, 카드, 빈 목록 안내, 실패 시 다시 시도 버튼을 제공합니다. 비인증 요청은 일반적으로 IP당 시간당 60회로 제한됩니다. 언어 필터는 기존 응답을 재사용합니다.
-- 제목의 붓글씨가 끝날 무렵 소개 문구를 62ms 간격으로 표시합니다. 기기에서 동작 줄이기를 설정하면 완성된 화면을 바로 표시합니다.
-- 직접 테마를 선택하기 전에는 시스템 색상 모드 변경을 따릅니다.
-- 이름, 이메일, 메시지를 검증한 뒤 Formspree로 전송합니다. 실제 문의가 전달되므로 테스트에는 본인 정보를 사용하세요. 다른 사람이 재사용할 때는 index.html의 data-formspree와 연락처를 본인 정보로 교체하세요.
-
-## 배포
-
-GitHub Pages의 Settings → Pages에서 Deploy from a branch를 선택합니다. main 브랜치의 /(root)를 지정한 뒤 배포가 끝나면 위 포트폴리오 주소에서 새로고침, 이미지, 메뉴, 저장소 목록과 문의 폼을 확인합니다.
-
-## 화면 캡처
-
-로컬 Chromium에서 실제 공개 API의 저장된 응답으로 촬영했습니다. 이미지마다 원본 링크가 있습니다.
-
-| [데스크톱](images/desktop.png) | [모바일](images/mobile.png) | [다크 모드](images/dark.png) |
-| --- | --- | --- |
-| ![데스크톱 전체 화면](images/desktop.png) | <img src="images/mobile.png" alt="모바일 전체 화면" width="105"> | ![다크 모드 전체 화면](images/dark.png) |
-
-무대 이미지는 AI로 제작했습니다. 프로필은 본인 GitHub 계정, 책 표지는 [부크크 도서 페이지](https://bookk.co.kr/bookStore/69ce056412f673a87af5b9ae)에서 가져왔습니다.
+무대 배경은 AI로 제작했습니다. 프로필 사진은 GitHub에서, 책 표지는 부크크에서 가져왔습니다. 글꼴은 [나눔손글씨 붓](fonts/Nanum-OFL.txt)과 [Bodoni Moda](fonts/OFL.txt)를 사용했습니다.
