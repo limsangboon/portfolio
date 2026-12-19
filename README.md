@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://limsangboon.github.io/portfolio/">GitHub Pages (배포 예정)</a>　·　
+  <a href="https://limsangboon.github.io/portfolio/">포트폴리오 바로가기 ↗</a>　·　
   <a href="STUDY.md">코드 해설과 예상 질문</a>　·　
   <a href="https://bookk.co.kr/bookStore/69ce056412f673a87af5b9ae">에세이 보기 ↗</a>
 </p>
