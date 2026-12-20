@@ -1,15 +1,35 @@
+// 화면을 결정하는 값을 한곳에 모아 버튼과 내용이 서로 어긋나지 않게 합니다.
+// 값이 바뀌면 그 값을 사용하는 구역만 다시 그립니다.
+const systemTheme = matchMedia("(prefers-color-scheme:dark)");
+const STATE = {
+  menuOpen: false,
+  theme: systemTheme.matches ? "dark" : "light",
+  manualTheme: false,
+  projects: [],
+  language: "전체",
+  projectStatus: "idle",
+  projectError: "",
+  sending: false,
+  expanded: {},
+};
+
 const select = (selector) => document.querySelector(selector);
 const menu = select("#menu");
 const links = select("#links");
 // 메뉴 표시 여부와 보조 기기에 전달할 펼침 상태를 함께 바꿉니다.
 function toggleMenu(open) {
-  const active = links.classList.toggle("active", open);
+  if (STATE.menuOpen === open) return;
+  STATE.menuOpen = open;
+  renderMenu();
+}
+function renderMenu() {
+  const active = STATE.menuOpen;
+  links.classList.toggle("active", active);
   menu.setAttribute("aria-expanded", active);
   menu.textContent = active ? "×" : "☰";
 }
-menu.addEventListener("click", () =>
-  toggleMenu(!links.classList.contains("active")),
-);
+menu.addEventListener("click", () => toggleMenu(!STATE.menuOpen));
+// 링크 클릭, Escape 또는 768px 경계 통과 시 모바일 메뉴를 닫습니다.
 select("nav").addEventListener("click", (e) => {
   if (e.target.closest("a")) toggleMenu(false);
 });
@@ -22,18 +42,20 @@ matchMedia("(min-width:768px)").addEventListener("change", () =>
 
 const themeButton = select("#theme");
 // 사용자가 직접 선택한 테마가 있으면 시스템 설정보다 우선합니다.
-const systemTheme = matchMedia("(prefers-color-scheme:dark)");
-let manualTheme;
 try {
-  manualTheme = localStorage.getItem("theme");
+  const saved = localStorage.getItem("theme");
+  if (saved === "dark" || saved === "light") {
+    STATE.theme = saved;
+    STATE.manualTheme = true;
+  }
 } catch {}
-let theme = manualTheme || (systemTheme.matches ? "dark" : "light");
 systemTheme.addEventListener("change", (event) => {
-  if (manualTheme) return;
-  theme = event.matches ? "dark" : "light";
+  if (STATE.manualTheme) return;
+  STATE.theme = event.matches ? "dark" : "light";
   renderTheme();
 });
 function renderTheme() {
+  const theme = STATE.theme;
   document.documentElement.dataset.theme = theme;
   themeButton.setAttribute(
     "aria-label",
@@ -42,10 +64,10 @@ function renderTheme() {
   themeButton.textContent = theme === "dark" ? "☀" : "☾";
 }
 themeButton.addEventListener("click", () => {
-  theme = theme === "dark" ? "light" : "dark";
-  manualTheme = theme;
+  STATE.theme = STATE.theme === "dark" ? "light" : "dark";
+  STATE.manualTheme = true;
   try {
-    localStorage.setItem("theme", theme);
+    localStorage.setItem("theme", STATE.theme);
   } catch {}
   renderTheme();
 });
@@ -81,6 +103,7 @@ if (!motion.matches && intro.animate) {
   );
 }
 
+// 60px부터 헤더 배경을 바꾸고 300px부터 맨 위로 버튼을 표시합니다.
 function updateScroll() {
   const header = select("header");
   if (scrollY >= 60) header.classList.add("scrolled");
@@ -89,6 +112,7 @@ function updateScroll() {
 }
 window.addEventListener("scroll", updateScroll);
 updateScroll();
+// 요소의 20% 이상이 보이면 한 번만 등장시킵니다.
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach(({ isIntersecting, intersectionRatio, target }) => {
@@ -112,59 +136,79 @@ function escapeText(value) {
 }
 const repos = select("#repos");
 const filters = select("#filters");
-let projects = [];
-let language = "전체";
-// 필터를 바꿀 때는 이미 받아 둔 배열을 사용해 추가 요청을 줄입니다.
 function renderProjects() {
+  filters.replaceChildren();
+  if (STATE.projectStatus === "loading") {
+    repos.textContent = "프로젝트 로딩 중…";
+    return;
+  }
+  if (STATE.projectStatus === "error") {
+    const retry = document.createElement("button");
+    retry.textContent = "다시 시도";
+    retry.addEventListener("click", loadProjects);
+    const notice = document.createElement("p");
+    notice.append(STATE.projectError + " ", retry);
+    repos.replaceChildren(notice);
+    return;
+  }
+  if (STATE.projectStatus === "empty") {
+    repos.textContent = "표시할 프로젝트가 없습니다.";
+    return;
+  }
+  const projects = STATE.projects;
   const languages = [
     "전체",
     ...new Set(projects.map((repo) => repo.language || "기타")),
   ];
-  filters.replaceChildren();
   languages.forEach((item) => {
     const button = document.createElement("button");
     button.textContent = item;
-    button.setAttribute("aria-pressed", item === language);
+    button.setAttribute("aria-pressed", item === STATE.language);
     button.addEventListener("click", () => {
-      language = item;
-      renderProjects();
-      filters.children[languages.indexOf(item)].focus({ preventScroll: true });
+      if (STATE.language === item) return;
+      STATE.language = item;
+      for (const option of filters.children) {
+        option.setAttribute("aria-pressed", option === button);
+      }
+      renderCards();
     });
     filters.append(button);
   });
+  renderCards();
+}
+
+// 필터 변경 시 기존 배열을 재사용하고 버튼의 키보드 포커스를 유지합니다.
+function renderCards() {
+  const { projects, language } = STATE;
   repos.innerHTML = projects
+    // filter로 선택한 언어만 남깁니다.
     .filter(
       (repo) => language === "전체" || (repo.language || "기타") === language,
     )
+    // map으로 각 저장소를 카드 문자열로 만듭니다.
     .map(
       ({ name, description, language, stargazers_count }) => `
       <article><small>${escapeText(language || "기타")}　☆ ${Number(stargazers_count)}</small>
       <h3><a href="https://github.com/limsangboon/${encodeURIComponent(name)}">${escapeText(name)} ↗</a></h3>
       <p>${escapeText(description || "")}</p></article>`,
     )
+    // join으로 카드를 한 번에 연결합니다.
     .join("");
 }
 async function loadProjects() {
-  filters.replaceChildren();
-  repos.textContent = "프로젝트 로딩 중…";
+  // 첫 요청과 재시도 모두 로딩 안내부터 시작합니다.
+  STATE.projectStatus = "loading";
+  STATE.projectError = "";
+  renderProjects();
   try {
-    const response = await fetch(
-      "https://api.github.com/users/limsangboon/repos?sort=updated&per_page=100",
-      { signal: AbortSignal.timeout(12000) },
-    );
-    // 403 같은 HTTP 오류도 fetch 자체는 완료되므로 상태 코드를 확인합니다.
-    if (!response.ok) throw new Error(response.status);
-    projects = await response.json();
-    if (!projects.length) {
-      repos.textContent = "표시할 프로젝트가 없습니다.";
-      return;
-    }
-    renderProjects();
-  } catch {
-    repos.innerHTML =
-      "<p>프로젝트를 불러올 수 없습니다. <button>다시 시도</button></p>";
-    select("#repos button").addEventListener("click", loadProjects);
+    STATE.projects = await fetchProjects();
+    STATE.language = "전체";
+    STATE.projectStatus = STATE.projects.length ? "success" : "empty";
+  } catch (error) {
+    STATE.projectStatus = "error";
+    STATE.projectError = projectErrorMessage(error);
   }
+  renderProjects();
 }
 loadProjects();
 
@@ -200,9 +244,14 @@ if (configured) {
   statusText.textContent =
     "이름, 이메일, 메시지를 Formspree를 통해 전송합니다.";
 }
+function setSending(busy) {
+  STATE.sending = busy;
+  send.disabled = STATE.sending;
+  fields.forEach((field) => (field.readOnly = STATE.sending));
+}
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (send.disabled) return;
+  if (STATE.sending) return;
   const invalid = fields.filter((field) => !validate(field));
   if (invalid.length) {
     invalid[0].focus();
@@ -211,8 +260,7 @@ form.addEventListener("submit", async (event) => {
   const [name, email, message] = fields.map((field) => field.value.trim());
   if (configured) {
     // 응답을 기다리는 동안 중복 요청을 막고 실패하면 입력을 보존합니다.
-    send.disabled = true;
-    fields.forEach((field) => (field.readOnly = true));
+    setSending(true);
     statusText.textContent = "문의 내용을 전송하고 있습니다.";
     try {
       const response = await fetch(endpoint, {
@@ -231,8 +279,7 @@ form.addEventListener("submit", async (event) => {
       statusText.textContent =
         "접수를 확인하지 못했습니다. 입력 내용은 남아 있습니다. 다시 시도하거나 위 이메일 주소로 연락해 주세요.";
     } finally {
-      send.disabled = false;
-      fields.forEach((field) => (field.readOnly = false));
+      setSending(false);
     }
     return;
   }
@@ -250,8 +297,10 @@ form.addEventListener("submit", async (event) => {
 document.querySelectorAll(".record-heading button").forEach((button) => {
   const list = document.getElementById(button.getAttribute("aria-controls"));
   const highlights = button.closest("article").querySelector(".highlights");
+  STATE.expanded[list.id] = !list.hidden;
   button.addEventListener("click", () => {
-    const expanded = list.hidden;
+    STATE.expanded[list.id] = !STATE.expanded[list.id];
+    const expanded = STATE.expanded[list.id];
     list.hidden = !expanded;
     highlights.hidden = expanded;
     button.setAttribute("aria-expanded", String(expanded));

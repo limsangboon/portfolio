@@ -3,7 +3,9 @@
   src: url(../fonts/Bodoni.ttf);
   font-display: swap;
 }
+/* 모바일 기본 배치에서 768px부터 가로 메뉴, 1024px부터 넓은 여백을 적용합니다. */
 :root {
+  --error: #a32d25;
   --bg: #f8f7f3;
   --ink: #191917;
   --muted: #575650;
@@ -13,6 +15,7 @@
   --gap: clamp(22px, 4vw, 64px);
 }
 [data-theme="dark"] {
+  --error: #ffaaa0;
   --bg: #161615;
   --ink: #faf9f5;
   --muted: #c4c2bb;
@@ -271,6 +274,15 @@ textarea {
   border-bottom: 1px solid var(--line);
   padding: 10px 0;
   width: 100%;
+}
+form [aria-invalid="true"] {
+  box-shadow: inset 0 -3px var(--error);
+  border-color: var(--error);
+}
+form em:not(:empty) {
+  color: var(--error);
+  font-weight: 700;
+  padding-top: 5px;
 }
 em {
   font: 14px sans-serif;
@@ -677,8 +689,8 @@ nav {
 }
 .history li {
   display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 2px;
   font-size: 16px;
   letter-spacing: -0.025em;
   padding: 16px 0;
@@ -701,10 +713,10 @@ nav {
   margin-top: 4px;
   font-size: 14px;
 }
-@media (max-width: 480px) {
+@media (min-width: 481px) {
   .history li {
-    grid-template-columns: 1fr;
-    gap: 2px;
+    grid-template-columns: 7rem 1fr;
+    gap: 12px;
   }
 }
 .sr-only {

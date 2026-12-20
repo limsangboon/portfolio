@@ -36,6 +36,18 @@
 
 외부 프레임워크 없이 HTML, CSS, JavaScript로 만들었습니다. 화면에서 일어나는 변화를 **이벤트 → 상태 변경 → DOM 갱신** 순서로 따라갈 수 있습니다.
 
+화면에 필요한 값을 [app.js](js/app.js)의 **STATE 객체**에 모았습니다. 예를 들어 언어 버튼과 카드가 같은 선택값을 읽어야 서로 다른 결과를 보여 주는 일을 막을 수 있습니다. 값이 변하면 해당 구역만 다시 그립니다.
+
+| 이벤트 | 바뀌는 STATE 값 | 화면에 반영하는 함수 |
+| --- | --- | --- |
+| 모바일 메뉴 클릭 | menuOpen | renderMenu()로 메뉴와 버튼 표시 갱신 |
+| 테마 선택 | theme, manualTheme | renderTheme()로 색상과 버튼 설명 변경 |
+| GitHub 요청 및 재시도 | projectStatus, projects, projectError | renderProjects()로 로딩, 카드, 빈 목록, 오류 표시 |
+| 다른 언어 선택 | language | 버튼 선택 표시를 바꾸고 renderCards()로 카드만 교체 |
+| 문의 전송 시작과 종료 | sending | setSending()으로 입력칸과 전송 버튼 잠금 및 해제 |
+
+[코드 해설과 직접 해볼 실험 →](STUDY.md)
+
 | 보너스 기능 | 구현 방식 |
 | --- | --- |
 | 언어 필터 | 선택한 언어를 저장하고 기존 배열에 `filter()`와 `map()`을 적용해 카드만 다시 그립니다. |
@@ -83,7 +95,8 @@ VS Code에서 폴더를 열고 `index.html`을 우클릭한 뒤 **Open with Live
 | --- | --- |
 | [index.html](index.html) | 시맨틱 구조, SVG 붓글씨, 이력과 문의 폼 |
 | [css/style.css](css/style.css) | 테마 변수, 반응형 레이아웃과 애니메이션 |
-| [js/app.js](js/app.js) | 이벤트 처리, GitHub 조회, Formspree 전송 |
+| [js/app.js](js/app.js) | STATE 관리, 화면 갱신, Formspree 전송 |
+| [js/github.js](js/github.js) | GitHub 요청과 오류별 안내 문구 |
 | [images](images) · [docs](docs) | 사이트 이미지, 화면 캡처와 README용 미리보기 |
 
 GitHub 저장소의 **Settings → Pages → Deploy from a branch**에서 `main`과 `/(root)`를 선택합니다. 배포 후 링크, 이미지, 저장소 조회와 문의 전송을 확인하세요. 다른 계정에서 재사용할 때는 연락처와 `data-formspree` 주소를 교체하세요.
