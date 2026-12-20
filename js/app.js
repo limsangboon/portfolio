@@ -180,12 +180,16 @@ function renderProjects() {
 // 필터 변경 시 기존 배열을 재사용하고 버튼의 키보드 포커스를 유지합니다.
 function renderCards() {
   const { projects, language } = STATE;
-  repos.innerHTML = projects
-    // filter로 선택한 언어만 남깁니다.
-    .filter(
-      (repo) => language === "전체" || (repo.language || "기타") === language,
-    )
-    // map으로 각 저장소를 카드 문자열로 만듭니다.
+  // filter로 선택한 언어만 남깁니다.
+  const matches = projects.filter(
+    (repo) => language === "전체" || (repo.language || "기타") === language,
+  );
+  if (!matches.length) {
+    repos.textContent = "선택한 언어의 프로젝트가 없습니다. ‘전체’를 선택해 보세요.";
+    return;
+  }
+  // map으로 각 저장소를 카드 문자열로 만듭니다.
+  repos.innerHTML = matches
     .map(
       ({ name, description, language, stargazers_count }) => `
       <article><small>${escapeText(language || "기타")}　☆ ${Number(stargazers_count)}</small>
