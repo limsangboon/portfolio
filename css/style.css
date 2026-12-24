@@ -12,6 +12,7 @@
   --line: #cdcac2;
   --panel: #efeee9;
   --font: Bodoni, "Times New Roman", serif;
+  --sans: "Site Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --gap: clamp(22px, 4vw, 64px);
 }
 [data-theme="dark"] {
@@ -35,10 +36,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   font:
-    16px/1.85 Arial,
-    "Apple SD Gothic Neo",
-    "Malgun Gothic",
-    sans-serif;
+    16px/1.85 var(--sans);
   word-break: keep-all;
   overflow-wrap: anywhere;
   letter-spacing: -0.025em;
@@ -99,6 +97,10 @@ button {
   background: none;
   cursor: pointer;
 }
+#theme svg,
+#menu svg {
+  display: block;
+}
 #theme,
 #menu,
 #top {
@@ -143,8 +145,7 @@ section {
 small,
 figcaption {
   font:
-    500 10px/1.6 Arial,
-    sans-serif;
+    500 10px/1.6 var(--sans);
   letter-spacing: 0.15em;
   color: var(--muted);
 }
@@ -222,7 +223,7 @@ h3 {
 }
 li p,
 article p {
-  font: 16px/1.85 sans-serif;
+  font: 16px/1.85 var(--sans);
   letter-spacing: -0.025em;
 }
 li,
@@ -285,7 +286,7 @@ form em:not(:empty) {
   padding-top: 5px;
 }
 em {
-  font: 14px sans-serif;
+  font: 14px var(--sans);
   min-height: 32px;
 }
 .btn {
@@ -492,10 +493,10 @@ nav {
     background: black;
     z-index: -1;
     pointer-events: none;
-    animation: lights 2s ease-in-out both;
+    animation: lights 1.2s ease-in-out both;
   }
   #home small {
-    animation: lights 0.8s ease-out 0.15s reverse both;
+    animation: lights 0.5s ease-out 0.1s reverse both;
   }
 }
 @keyframes lights {
@@ -521,91 +522,91 @@ nav {
     stroke-dasharray: 1;
   }
   #home .ink0 {
-    animation: ink 105ms linear 500ms both;
+    animation: ink 52ms linear 300ms both;
   }
   #home .ink1 {
-    animation: ink 105ms linear 605ms both;
+    animation: ink 52ms linear 352ms both;
   }
   #home .ink2 {
-    animation: ink 105ms linear 710ms both;
+    animation: ink 52ms linear 405ms both;
   }
   #home .ink3 {
-    animation: ink 105ms linear 815ms both;
+    animation: ink 52ms linear 458ms both;
   }
   #home .ink4 {
-    animation: ink 105ms linear 970ms both;
+    animation: ink 52ms linear 535ms both;
   }
   #home .ink5 {
-    animation: ink 105ms linear 1075ms both;
+    animation: ink 52ms linear 588ms both;
   }
   #home .ink6 {
-    animation: ink 105ms linear 1180ms both;
+    animation: ink 52ms linear 640ms both;
   }
   #home .ink7 {
-    animation: ink 105ms linear 1285ms both;
+    animation: ink 52ms linear 692ms both;
   }
   #home .ink8 {
-    animation: ink 105ms linear 1390ms both;
+    animation: ink 52ms linear 745ms both;
   }
   #home .ink9 {
-    animation: ink 105ms linear 1495ms both;
+    animation: ink 52ms linear 798ms both;
   }
   #home .ink10 {
-    animation: ink 160ms linear 1650ms both;
+    animation: ink 80ms linear 875ms both;
   }
   #home .ink11 {
-    animation: ink 105ms linear 1810ms both;
+    animation: ink 52ms linear 955ms both;
   }
   #home .ink12 {
-    animation: ink 105ms linear 1915ms both;
+    animation: ink 52ms linear 1008ms both;
   }
   #home .ink13 {
-    animation: ink 105ms linear 2020ms both;
+    animation: ink 52ms linear 1060ms both;
   }
   #home .ink14 {
-    animation: ink 105ms linear 2125ms both;
+    animation: ink 52ms linear 1112ms both;
   }
   #home .ink15 {
-    animation: ink 105ms linear 2370ms both;
+    animation: ink 52ms linear 1235ms both;
   }
   #home .ink16 {
-    animation: ink 160ms linear 2475ms both;
+    animation: ink 80ms linear 1288ms both;
   }
   #home .ink17 {
-    animation: ink 105ms linear 2635ms both;
+    animation: ink 52ms linear 1368ms both;
   }
   #home .ink18 {
-    animation: ink 105ms linear 2740ms both;
+    animation: ink 52ms linear 1420ms both;
   }
   #home .ink19 {
-    animation: ink 105ms linear 2895ms both;
+    animation: ink 52ms linear 1498ms both;
   }
   #home .ink20 {
-    animation: ink 105ms linear 3000ms both;
+    animation: ink 52ms linear 1550ms both;
   }
   #home .ink21 {
-    animation: ink 105ms linear 3105ms both;
+    animation: ink 52ms linear 1602ms both;
   }
   #home .ink22 {
-    animation: ink 105ms linear 3210ms both;
+    animation: ink 52ms linear 1655ms both;
   }
   #home .ink23 {
-    animation: ink 105ms linear 3365ms both;
+    animation: ink 52ms linear 1732ms both;
   }
   #home .ink24 {
-    animation: ink 105ms linear 3470ms both;
+    animation: ink 52ms linear 1785ms both;
   }
   #home .ink25 {
-    animation: ink 105ms linear 3575ms both;
+    animation: ink 52ms linear 1838ms both;
   }
   #home .ink26 {
-    animation: ink 105ms linear 3680ms both;
+    animation: ink 52ms linear 1890ms both;
   }
   #home .ink27 {
-    animation: ink 160ms linear 3835ms both;
+    animation: ink 80ms linear 1968ms both;
   }
   #home .ink28 {
-    animation: ink 105ms linear 3995ms both;
+    animation: ink 52ms linear 2048ms both;
   }
 }
 .portrait {
@@ -650,7 +651,7 @@ nav {
 }
 .book h3 {
   font:
-    500 clamp(24px, 3vw, 40px)/1.5 "Noto Serif CJK KR",
+    500 clamp(24px, 3vw, 40px)/1.5 "Site Serif",
     serif;
   letter-spacing: -0.06em;
   margin: 20px 0;
@@ -743,8 +744,7 @@ nav {
 }
 .history span {
   font:
-    14px/2 Arial,
-    sans-serif;
+    14px/2 var(--sans);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }

@@ -51,7 +51,7 @@
 | 보너스 기능 | 구현 방식 |
 | --- | --- |
 | 언어 필터 | 선택한 언어를 저장하고 기존 배열에 `filter()`와 `map()`을 적용해 카드만 다시 그립니다. |
-| 타이핑 | 붓글씨가 끝날 무렵 소개 문구를 62ms 간격으로 표시합니다. 동작 줄이기 설정에서는 전체 문장을 바로 보여 줍니다. |
+| 타이핑 | 붓글씨가 끝날 무렵 소개 문구를 38ms 간격으로 표시합니다. 동작 줄이기 설정에서는 전체 문장을 바로 보여 줍니다. |
 | 시스템 테마 | 직접 선택 → localStorage에 저장 → 새로고침 시 유효한 저장값 우선 → 없으면 시스템 설정 적용 |
 | 이메일 전송 | Formspree에 입력값을 전송합니다. 전송 중 중복 제출을 막고 실패하면 입력 내용을 보존합니다. |
 
@@ -113,6 +113,7 @@ VS Code에서 폴더를 열고 `index.html`을 우클릭한 뒤 **Open with Live
 | --- | --- |
 | [STUDY.md](STUDY.md) | 직접 해 보는 실험과 구현 원리 |
 | [index.html](index.html) | 시맨틱 구조, SVG 붓글씨, 이력과 문의 폼 |
+| [css/fonts.css](css/fonts.css) | 본문과 책 제목 글꼴 연결 |
 | [css/style.css](css/style.css) | 테마 변수, 반응형 레이아웃과 애니메이션 |
 | [js/app.js](js/app.js) | STATE 관리, 화면 갱신, Formspree 전송 |
 | [js/github.js](js/github.js) | GitHub 요청과 오류별 안내 문구 |
@@ -124,4 +125,4 @@ GitHub 저장소의 **Settings → Pages → Deploy from a branch**에서 `main`
 
 ---
 
-무대 배경은 AI로 제작했습니다. 프로필 사진은 GitHub에서, 책 표지는 부크크에서 가져왔습니다. 글꼴은 [나눔손글씨 붓](fonts/Nanum-OFL.txt)과 [Bodoni Moda](fonts/OFL.txt)를 사용했습니다.
+무대 배경은 AI로 제작했습니다. 프로필 사진은 GitHub에서, 책 표지는 부크크에서 가져왔습니다. 글꼴은 [나눔손글씨 붓](fonts/Nanum-OFL.txt), [Bodoni Moda](fonts/OFL.txt), [Noto Sans KR과 Noto Serif KR](fonts/Noto-OFL.txt)을 사용했습니다. Noto 글꼴은 필요한 글자만 추려 사이트에 직접 담았습니다.

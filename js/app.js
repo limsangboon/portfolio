@@ -13,6 +13,16 @@ const STATE = {
   expanded: {},
 };
 
+// 기호 글자는 기기마다 모양이 달라 그림(SVG)으로 그립니다.
+const icon = (shape) =>
+  `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${shape}</svg>`;
+const ICONS = {
+  moon: icon('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linejoin="round" />'),
+  sun: icon('<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" />'),
+  menu: icon('<path d="M4 6h16M4 12h16M4 18h16" />'),
+  close: icon('<path d="M5 5l14 14M19 5 5 19" />'),
+};
+
 const select = (selector) => document.querySelector(selector);
 const menu = select("#menu");
 const links = select("#links");
@@ -26,7 +36,7 @@ function renderMenu() {
   const active = STATE.menuOpen;
   links.classList.toggle("active", active);
   menu.setAttribute("aria-expanded", active);
-  menu.textContent = active ? "×" : "☰";
+  menu.innerHTML = active ? ICONS.close : ICONS.menu;
 }
 menu.addEventListener("click", () => toggleMenu(!STATE.menuOpen));
 // 링크 클릭, Escape 또는 768px 경계 통과 시 모바일 메뉴를 닫습니다.
@@ -61,7 +71,7 @@ function renderTheme() {
     "aria-label",
     theme === "dark" ? "라이트 모드 전환" : "다크 모드 전환",
   );
-  themeButton.textContent = theme === "dark" ? "☀" : "☾";
+  themeButton.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
 }
 themeButton.addEventListener("click", () => {
   STATE.theme = STATE.theme === "dark" ? "light" : "dark";
@@ -90,7 +100,7 @@ if (!motion.matches && intro.animate) {
     typing.append(glyph);
     glyph.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: 45,
-      delay: 4050 + index * 62,
+      delay: 2050 + index * 38,
       fill: "backwards",
     });
   });
