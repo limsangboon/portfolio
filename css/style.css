@@ -625,6 +625,7 @@ nav {
   align-items: baseline;
 }
 .timeline time {
+  flex: none;
   font: clamp(28px, 4vw, 46px) var(--font);
   color: var(--muted);
 }
