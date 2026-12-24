@@ -109,8 +109,25 @@ function updateScroll() {
   if (scrollY >= 60) header.classList.add("scrolled");
   else header.classList.remove("scrolled");
   select("#top").hidden = scrollY < 300;
+  markCurrentSection();
 }
-window.addEventListener("scroll", updateScroll);
+// 헤더 아래를 지난 마지막 구역을 현재 위치로 봅니다. 맨 아래에서는 문의를 표시합니다.
+const menuLinks = [...links.querySelectorAll("a")];
+function markCurrentSection() {
+  const atBottom =
+    innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const current = atBottom
+    ? menuLinks.at(-1)
+    : menuLinks.findLast(
+        (link) => select(link.hash).getBoundingClientRect().top <= 120,
+      );
+  menuLinks.forEach((link) => {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll", updateScroll, { passive: true });
+window.addEventListener("resize", updateScroll);
 updateScroll();
 // 요소의 20% 이상이 보이면 한 번만 등장시킵니다.
 const observer = new IntersectionObserver(
@@ -134,6 +151,14 @@ function escapeText(value) {
   el.textContent = value;
   return el.innerHTML;
 }
+// 저장소 이름을 읽기 쉬운 제목으로 바꿉니다. 목록에 없으면 원래 이름을 씁니다.
+const REPO_TITLES = {
+  portfolio: "카페와 무대 사이",
+  "codyssey-mini-npu": "AI 계산기",
+  "codyssey-python-quiz": "나만의 퀴즈 게임",
+};
+// 작품이 아닌 연동용 저장소는 화면에서 제외합니다.
+const HIDDEN_REPOS = ["ai-codyssey"];
 const repos = select("#repos");
 const filters = select("#filters");
 function renderProjects() {
@@ -193,7 +218,7 @@ function renderCards() {
     .map(
       ({ name, description, language, stargazers_count }) => `
       <article><small>${escapeText(language || "기타")}　☆ ${Number(stargazers_count)}</small>
-      <h3><a href="https://github.com/limsangboon/${encodeURIComponent(name)}">${escapeText(name)} ↗</a></h3>
+      <h3><a href="https://github.com/limsangboon/${encodeURIComponent(name)}">${escapeText(Object.hasOwn(REPO_TITLES, name) ? REPO_TITLES[name] : name)} ↗</a></h3>
       <p>${escapeText(description || "")}</p></article>`,
     )
     // join으로 카드를 한 번에 연결합니다.
@@ -205,7 +230,8 @@ async function loadProjects() {
   STATE.projectError = "";
   renderProjects();
   try {
-    STATE.projects = await fetchProjects();
+    const fetched = await fetchProjects();
+    STATE.projects = fetched.filter(({ name }) => !HIDDEN_REPOS.includes(name));
     STATE.language = "전체";
     STATE.projectStatus = STATE.projects.length ? "success" : "empty";
   } catch (error) {

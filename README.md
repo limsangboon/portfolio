@@ -70,6 +70,7 @@
 | 동작 | 전환 기준 |
 | --- | --- |
 | 모바일 메뉴 | 버튼으로 열고 닫습니다. 링크 선택, Esc, 768px 경계 통과 시 닫습니다. |
+| 현재 위치 | 헤더 아래를 지난 마지막 구역의 메뉴에 밑줄을 표시합니다. 맨 아래에서는 ‘문의’를 표시합니다. |
 | 헤더 배경 | 60px 이상 스크롤하면 배경색이 바뀌고 위로 돌아오면 복원됩니다. |
 | 맨 위로 버튼 | 300px 이상에서 보이고 그 아래에서는 숨깁니다. |
 | 등장 효과 | Intersection Observer가 요소의 20% 이상을 감지하면 한 번만 실행합니다. |
@@ -79,7 +80,7 @@
 <details>
 <summary><strong>GitHub API와 네 가지 응답 상태</strong></summary>
 
-[공개 저장소 API](https://api.github.com/users/limsangboon/repos?sort=updated&per_page=100)에서 최근 갱신 순으로 최대 100건을 조회합니다.
+[공개 저장소 API](https://api.github.com/users/limsangboon/repos?sort=updated&per_page=100)에서 최근 갱신 순으로 최대 100건을 조회합니다. 연동용 저장소는 `HIDDEN_REPOS`로 제외하고, 카드 제목은 `REPO_TITLES`에서 읽기 쉬운 이름으로 바꿉니다.
 
 | 상태 | 진입 조건 | 화면과 다음 단계 |
 | --- | --- | --- |
