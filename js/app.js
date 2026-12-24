@@ -153,7 +153,7 @@ function escapeText(value) {
 }
 // 저장소 이름을 읽기 쉬운 제목으로 바꿉니다. 목록에 없으면 원래 이름을 씁니다.
 const REPO_TITLES = {
-  portfolio: "카페와 무대 사이",
+  portfolio: "임상분 포트폴리오",
   "codyssey-mini-npu": "AI 계산기",
   "codyssey-python-quiz": "나만의 퀴즈 게임",
 };

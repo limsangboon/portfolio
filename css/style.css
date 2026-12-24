@@ -438,11 +438,19 @@ nav {
   border: 0;
 }
 .cta-contact {
-  padding: 10px 20px;
-  background: #fff8ed;
-  color: #191917;
+  padding: 9px 19px;
+  border: 2px solid #edc58e;
+  background: #1a0f0599;
+  color: #f6d9ae;
   font-size: 14px;
   text-decoration: none;
+}
+/* 마우스를 올리면 조명이 켜지듯 채워집니다. */
+.cta-contact:hover,
+.cta-contact:focus-visible {
+  background: #edc58e;
+  color: #1a0f05;
+  opacity: 1;
 }
 /* 지금 보고 있는 구역의 메뉴를 밑줄로 표시합니다. */
 #links a {
