@@ -25,6 +25,10 @@
           ><a href="#works">작품</a><a href="#projects">프로젝트</a>
           <a href="#contact">문의</a>
         </div>
+        <div class="locale" role="group" aria-label="언어 선택">
+          <a href="index.html" lang="ko" hreflang="ko" aria-label="한국어" aria-current="page">KO</a>
+          <a href="en.html" lang="en" hreflang="en" aria-label="English">EN</a>
+        </div>
         <button id="theme" aria-label="다크 모드 전환">
           <svg
             width="21"
@@ -245,7 +249,7 @@
         </div>
         <div class="hero-actions">
           <a class="cta" href="#about">임상분을 만나다　↓</a>
-          <a class="cta-contact" href="#contact">강의·협업 문의　→</a>
+          <a class="cta-contact" href="#contact">강의·공연·협업 문의　→</a>
         </div>
       </section>
       <section id="about">
@@ -581,13 +585,14 @@
       </section>
       <section id="contact">
         <small>06　 /　 CONTACT</small>
-        <h2>강의와 협업 문의</h2>
+        <h2>강의·공연·협업 문의</h2>
         <a href="mailto:limsangboon@gmail.com">limsangboon@gmail.com ↗</a>
         <form novalidate data-formspree="https://formspree.io/f/xqpbdjwb">
           <label for="name">이름</label
           ><input
             required
             id="name"
+            placeholder="김하늘"
             autocomplete="name"
             aria-describedby="nameError"
           /><em id="nameError"></em> <label for="email">이메일</label
@@ -595,12 +600,14 @@
             required
             type="email"
             id="email"
+            placeholder="hello@example.com"
             autocomplete="email"
             aria-describedby="emailError"
           /><em id="emailError"></em> <label for="message">메시지</label
           ><textarea
             required
             id="message"
+            placeholder="강의, 공연, 협업 등 제안하고 싶은 내용을 편하게 적어 주세요. 희망 일정과 장소가 있다면 함께 알려 주세요."
             rows="5"
             aria-describedby="messageError"
           ></textarea

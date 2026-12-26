@@ -1,3 +1,4 @@
+const english = document.documentElement.lang === "en";
 // 화면을 결정하는 값을 한곳에 모아 버튼과 내용이 서로 어긋나지 않게 합니다.
 // 값이 바뀌면 그 값을 사용하는 구역만 다시 그립니다.
 const systemTheme = matchMedia("(prefers-color-scheme:dark)");
@@ -6,7 +7,7 @@ const STATE = {
   theme: systemTheme.matches ? "dark" : "light",
   manualTheme: false,
   projects: [],
-  language: "전체",
+  language: (english ? "All" : "전체"),
   projectStatus: "idle",
   projectError: "",
   sending: false,
@@ -69,7 +70,7 @@ function renderTheme() {
   document.documentElement.dataset.theme = theme;
   themeButton.setAttribute(
     "aria-label",
-    theme === "dark" ? "라이트 모드 전환" : "다크 모드 전환",
+    theme === "dark" ? (english ? "Switch to light mode" : "라이트 모드 전환") : (english ? "Switch to dark mode" : "다크 모드 전환"),
   );
   themeButton.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
 }
@@ -131,6 +132,10 @@ function markCurrentSection() {
     : menuLinks.findLast(
         (link) => select(link.hash).getBoundingClientRect().top <= 120,
       );
+  // 언어를 바꿔도 읽던 구역으로 바로 이동합니다.
+  const alternate = document.querySelector(".locale a:not([aria-current])");
+  const hash = current?.hash || "#home";
+  if (alternate.hash !== hash) alternate.hash = hash;
   menuLinks.forEach((link) => {
     if (link === current) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -189,9 +194,9 @@ function escapeText(value) {
 }
 // 저장소 이름을 읽기 쉬운 제목으로 바꿉니다. 목록에 없으면 원래 이름을 씁니다.
 const REPO_TITLES = {
-  portfolio: "임상분 포트폴리오",
-  "codyssey-mini-npu": "AI 계산기",
-  "codyssey-python-quiz": "나만의 퀴즈 게임",
+  portfolio: (english ? "Lim Sangboon’s portfolio" : "임상분 포트폴리오"),
+  "codyssey-mini-npu": (english ? "AI calculator" : "AI 계산기"),
+  "codyssey-python-quiz": (english ? "My quiz game" : "나만의 퀴즈 게임"),
 };
 // 작품이 아닌 연동용 저장소는 화면에서 제외합니다.
 const HIDDEN_REPOS = ["ai-codyssey"];
@@ -200,12 +205,12 @@ const filters = select("#filters");
 function renderProjects() {
   filters.replaceChildren();
   if (STATE.projectStatus === "loading") {
-    repos.textContent = "프로젝트 로딩 중…";
+    repos.textContent = (english ? "Loading projects…" : "프로젝트 로딩 중…");
     return;
   }
   if (STATE.projectStatus === "error") {
     const retry = document.createElement("button");
-    retry.textContent = "다시 시도";
+    retry.textContent = (english ? "Try again" : "다시 시도");
     retry.addEventListener("click", loadProjects);
     const notice = document.createElement("p");
     notice.append(STATE.projectError + " ", retry);
@@ -213,13 +218,13 @@ function renderProjects() {
     return;
   }
   if (STATE.projectStatus === "empty") {
-    repos.textContent = "표시할 프로젝트가 없습니다.";
+    repos.textContent = (english ? "No projects to display." : "표시할 프로젝트가 없습니다.");
     return;
   }
   const projects = STATE.projects;
   const languages = [
-    "전체",
-    ...new Set(projects.map((repo) => repo.language || "기타")),
+    (english ? "All" : "전체"),
+    ...new Set(projects.map((repo) => repo.language || (english ? "Other" : "기타"))),
   ];
   languages.forEach((item) => {
     const button = document.createElement("button");
@@ -243,17 +248,17 @@ function renderCards() {
   const { projects, language } = STATE;
   // filter로 선택한 언어만 남깁니다.
   const matches = projects.filter(
-    (repo) => language === "전체" || (repo.language || "기타") === language,
+    (repo) => language === (english ? "All" : "전체") || (repo.language || (english ? "Other" : "기타")) === language,
   );
   if (!matches.length) {
-    repos.textContent = "선택한 언어의 프로젝트가 없습니다. ‘전체’를 선택해 보세요.";
+    repos.textContent = (english ? "No projects match this language. Select All to see every project." : "선택한 언어의 프로젝트가 없습니다. ‘전체’를 선택해 보세요.");
     return;
   }
   // map으로 각 저장소를 카드 문자열로 만듭니다.
   repos.innerHTML = matches
     .map(
       ({ name, description, language, stargazers_count }) => `
-      <article><small>${escapeText(language || "기타")}　☆ ${Number(stargazers_count)}</small>
+      <article><small>${escapeText(language || (english ? "Other" : "기타"))}　☆ ${Number(stargazers_count)}</small>
       <h3><a href="https://github.com/limsangboon/${encodeURIComponent(name)}">${escapeText(Object.hasOwn(REPO_TITLES, name) ? REPO_TITLES[name] : name)} ↗</a></h3>
       <p>${escapeText(description || "")}</p></article>`,
     )
@@ -268,7 +273,7 @@ async function loadProjects() {
   try {
     const fetched = await fetchProjects();
     STATE.projects = fetched.filter(({ name }) => !HIDDEN_REPOS.includes(name));
-    STATE.language = "전체";
+    STATE.language = (english ? "All" : "전체");
     STATE.projectStatus = STATE.projects.length ? "success" : "empty";
   } catch (error) {
     STATE.projectStatus = "error";
@@ -284,13 +289,13 @@ const fields = [...form.querySelectorAll("input,textarea")];
 // 필드별 오류를 표시하고 제출 가능 여부를 반환합니다.
 function validate(field) {
   const value = field.value.trim();
-  let error = value ? "" : "필수 항목입니다.";
+  let error = value ? "" : (english ? "This field is required." : "필수 항목입니다.");
   if (
     value &&
     field.type === "email" &&
     (!field.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))
   ) {
-    error = "이메일 형식을 확인해 주세요.";
+    error = (english ? "Enter a valid email address." : "이메일 형식을 확인해 주세요.");
   }
   field.setAttribute("aria-invalid", Boolean(error));
   select("#" + field.id + "Error").textContent = error;
@@ -306,9 +311,9 @@ const endpoint = form.dataset.formspree;
 const send = form.querySelector("button");
 const configured = /^https:\/\/formspree\.io\/f\/[a-z0-9_-]+$/i.test(endpoint);
 if (configured) {
-  send.textContent = "문의 보내기 ↗";
+  send.textContent = (english ? "Send message ↗" : "문의 보내기 ↗");
   statusText.textContent =
-    "이름, 이메일, 메시지를 Formspree를 통해 전송합니다.";
+    (english ? "Your name, email and message will be sent via Formspree." : "이름, 이메일, 메시지를 Formspree를 통해 전송합니다.");
 }
 function setSending(busy) {
   STATE.sending = busy;
@@ -327,7 +332,7 @@ form.addEventListener("submit", async (event) => {
   if (configured) {
     // 응답을 기다리는 동안 중복 요청을 막고 실패하면 입력을 보존합니다.
     setSending(true);
-    statusText.textContent = "문의 내용을 전송하고 있습니다.";
+    statusText.textContent = (english ? "Sending your message…" : "문의 내용을 전송하고 있습니다.");
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -340,21 +345,21 @@ form.addEventListener("submit", async (event) => {
       });
       if (!response.ok) throw new Error(response.status);
       form.reset();
-      statusText.textContent = "문의가 접수되었습니다. 감사합니다.";
+      statusText.textContent = (english ? "Thank you. Your message has been received." : "문의가 접수되었습니다. 감사합니다.");
     } catch {
       statusText.textContent =
-        "접수를 확인하지 못했습니다. 입력 내용은 남아 있습니다. 다시 시도하거나 위 이메일 주소로 연락해 주세요.";
+        (english ? "Delivery could not be confirmed. Your message is still here. Try again or use the email address above." : "접수를 확인하지 못했습니다. 입력 내용은 남아 있습니다. 다시 시도하거나 위 이메일 주소로 연락해 주세요.");
     } finally {
       setSending(false);
     }
     return;
   }
   statusText.textContent =
-    "입력 확인 완료! 메일 앱에서 전송해 주세요. 앱이 열리지 않으면 위 이메일 주소를 이용하세요.";
+    (english ? "Send your message in your email app. If it does not open, use the email address above." : "입력 확인 완료! 메일 앱에서 전송해 주세요. 앱이 열리지 않으면 위 이메일 주소를 이용하세요.");
   const body = encodeURIComponent(name + " (" + email + ")\n\n" + message);
   location.href =
     "mailto:limsangboon@gmail.com?subject=" +
-    encodeURIComponent("강의 및 협업 문의") +
+    encodeURIComponent((english ? "Workshops, performances and collaborations" : "강의·공연·협업 문의")) +
     "&body=" +
     body;
 });
@@ -370,10 +375,28 @@ document.querySelectorAll(".record-heading button").forEach((button) => {
     list.hidden = !expanded;
     highlights.hidden = expanded;
     button.setAttribute("aria-expanded", String(expanded));
-    button.textContent = expanded ? "접기 −" : "전체 이력 보기 ＋";
+    button.textContent = expanded ? (english ? "Collapse −" : "접기 −") : (english ? "View all ＋" : "전체 이력 보기 ＋");
     button.setAttribute(
       "aria-label",
-      button.dataset.title + (expanded ? " 접기" : " 전체 이력 보기"),
+      english
+        ? (expanded ? "Collapse " : "View all ") + button.dataset.title
+        : button.dataset.title + (expanded ? " 접기" : " 전체 이력 보기"),
     );
   });
+});
+
+// 다른 언어의 페이지로 이동하기 전에 작성 중인 문의를 보호합니다.
+select(".locale").addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (link.hasAttribute("aria-current") || STATE.sending) {
+    event.preventDefault();
+    return;
+  }
+  if (fields.some((field) => field.value)) {
+    const warning = english
+      ? "Switching languages clears your draft. Continue?"
+      : "언어를 바꾸면 작성 중인 문의 내용이 사라집니다. 계속할까요?";
+    if (!confirm(warning)) event.preventDefault();
+  }
 });
