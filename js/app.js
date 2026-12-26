@@ -140,20 +140,46 @@ window.addEventListener("scroll", updateScroll, { passive: true });
 window.addEventListener("resize", updateScroll);
 updateScroll();
 // 요소의 20% 이상이 보이면 한 번만 등장시킵니다.
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach(({ isIntersecting, intersectionRatio, target }) => {
-      if (isIntersecting && intersectionRatio >= 0.2) {
-        target.classList.add("show");
-        observer.unobserve(target);
+if (!motion.matches && "IntersectionObserver" in window) {
+  function reveal(item, animate) {
+    observer.unobserve(item);
+    item.classList.remove("reveal-pending");
+    if (animate) item.classList.add("show");
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, intersectionRatio, rootBounds, boundingClientRect } of entries) {
+      if (!target.classList.contains("reveal-pending")) continue;
+      if (intersectionRatio >= 0.2) {
+        reveal(target, true);
+      } else if (rootBounds && boundingClientRect.height > rootBounds.height * 5) {
+        // 화면보다 너무 긴 항목은 20%가 보일 수 없으므로 즉시 표시합니다.
+        reveal(target, false);
       }
-    });
-  },
-  { threshold: 0.2 },
-);
-document
-  .querySelectorAll("h2, .bio, li, article")
-  .forEach((item) => observer.observe(item));
+    }
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll("h2, .bio, li, article").forEach((item) => {
+    // 이미 읽고 있는 내용은 숨기지 않습니다.
+    const rect = item.getBoundingClientRect();
+    if (rect.height && rect.top < innerHeight && rect.bottom > 0) return;
+    item.classList.add("reveal-pending");
+    observer.observe(item);
+  });
+
+  // 키보드로 이동한 링크와 상위 구역은 기다리지 않고 보여 줍니다.
+  document.addEventListener("focusin", (event) => {
+    let item = event.target.closest(".reveal-pending");
+    while (item) {
+      reveal(item, false);
+      item = item.parentElement.closest(".reveal-pending");
+    }
+  });
+  motion.addEventListener("change", () => {
+    document.querySelectorAll(".reveal-pending").forEach((item) => reveal(item, false));
+    observer.disconnect();
+  }, { once: true });
+}
 
 // 외부 API의 문자열은 HTML로 해석되지 않도록 변환합니다.
 function escapeText(value) {

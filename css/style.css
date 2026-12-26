@@ -298,6 +298,13 @@ em {
 footer {
   padding: 42px 0;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending:not(:focus-within) {
+    opacity: 0;
+    transition: none;
+    pointer-events: none;
+  }
+}
 .show {
   animation: rise 0.55s ease-out;
 }
@@ -644,6 +651,7 @@ nav {
   margin-bottom: 50px;
 }
 .book img {
+  height: auto;
   width: min(80%, 218px);
   justify-self: center;
   box-shadow: -8px 12px 24px #14261b33;
